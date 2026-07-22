@@ -110,31 +110,9 @@ routes.py  ──>  taps.py  ──>  db.py  ──>  SQLite
 daemon reuse the logic without dragging a web server onto the device. Both
 `routes.py` and `hardware/reader.py` are just callers of `record_tap()`.
 
-Who owns what, for parallel work:
-
-| Dev | Folders |
-|-----|---------|
-| Dev1 — hardware & reader | `hardware/`, `occupancy/taps.py` |
-| Dev2 — dashboard & UX    | `occupancy/templates/`, `occupancy/static/` |
-| Dev3 — data & infra      | `sql/`, `occupancy/db.py`, `occupancy/config.py` |
-
-`routes.py` is the only shared seam, and it's ~40 lines.
-
 **People are kept separate from cards** (`sql/schema.sql`) so a lost or reissued
 card never splits someone's history.
 
-## Demo script (2 minutes)
-
-1. Open the board on the projector — "nobody's in."
-2. Tap a few badges — names light up in **Who's in now**, the count rises, taps
-   appear in the feed. This is the core loop: tap → in/out → live occupancy.
-3. Tap someone a second time — they sign out, the count drops. One reader, toggle
-   logic, no separate "exit" needed for the MVP.
-4. Open `/enroll`, add a new card, tap it — show that onboarding a person is a
-   30-second task.
-5. Close on the point: **the only thing missing is the physical reader.**
-   Everything shown is the real system; the Pi just becomes a fourth way to call
-   the same tap function.
 
 ## When the hardware arrives
 
@@ -162,4 +140,4 @@ as a handy test/override tool even after the real one is wired in.
 ## Note for the demo
 
 Seeded names and card UIDs are fictional test data. Before tracking real people,
-add the privacy/GDPR notice and data-minimisation pass from the Sprint 3 backlog.
+add the privacy/GDPR notice and data-minimisation.
