@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Enrol a card{% endblock %}
+{% block body_class %}centered{% endblock %}
+
+{% block content %}
+<form class="box" method="post" action="{{ url_for('main.enroll_view') }}">
+  <h1>Enrol a card</h1>
+  <p class="sub">map a card UID to a person</p>
+
+  <label for="name">Name</label>
+  <input id="name" name="name" autocomplete="off" required>
+
+  <label for="card_uid">Card UID</label>
+  <input id="card_uid" name="card_uid" autocomplete="off" required
+         placeholder="e.g. 728311094501">
+  <p class="hint">With hardware, the enrollment script fills this in from a real
+    tap. Here, type any number to create a test card.</p>
+
+  <button type="submit">Add card</button>
+  <a href="{{ url_for('main.index') }}">← back to the board</a>
+</form>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Presence Board{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Presence Board</h1>
+      <p>building occupancy · live</p>
+    </div>
+    <div class="livecount">
+      <div class="n" id="count">0</div>
+      <div class="lbl">in the building</div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <p class="eyebrow">Who's in now</p>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow">Virtual reader</p>
+      <p class="reader-note">No hardware yet — tap a badge to simulate a card tap.
+        Each tap flips that person in or out, exactly as the real reader will.</p>
+      <div class="badges" id="badges"></div>
+      <div class="feed">
+        <p class="eyebrow">Recent taps</p>
+        <ul id="feed"></ul>
+      </div>
+      <p class="enroll-link"><a class="enroll" href="{{ url_for('main.enroll_view') }}">+ enrol a new card</a></p>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='board.js') }}"></script>
+{% endblock %}
