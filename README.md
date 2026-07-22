@@ -113,30 +113,6 @@ daemon reuse the logic without dragging a web server onto the device. Both
 **People are kept separate from cards** (`sql/schema.sql`) so a lost or reissued
 card never splits someone's history.
 
-
-## When the hardware arrives
-
-`hardware/reader.py` is already written — it's the daemon, and it calls the exact
-`record_tap()` the web badges call. It needs the Pi to run:
-
-```bash
-sudo raspi-config nonint do_spi 0 && sudo reboot
-pip install rpi-lgpio spidev mfrc522
-# rpi-lgpio, NOT RPi.GPIO — the Pi 5's RP1 chip broke the old library.
-# Don't install both; they conflict.
-
-python -m hardware.reader        # from the project root
-```
-
-Wiring (3.3V, never 5V): `SDA→pin 24, SCK→23, MOSI→19, MISO→21, GND→6, RST→22,
-3.3V→1`. IRQ stays unconnected.
-
-Run it as a module (`python -m hardware.reader`), not as a file path — that puts
-the project root on the import path so `occupancy` resolves.
-
-No change to the schema, the dashboard, or the logic. The virtual reader can stay
-as a handy test/override tool even after the real one is wired in.
-
 ## Note for the demo
 
 Seeded names and card UIDs are fictional test data. Before tracking real people,
