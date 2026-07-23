@@ -10,7 +10,11 @@ the same code.
 
 from occupancy import create_app
 from occupancy.db import init_db
+from occupancy.scheduler import start_scheduler
 
 if __name__ == "__main__":
     init_db()
-    create_app().run(host="0.0.0.0", port=5000, debug=True)
+    start_scheduler()
+    
+    app = create_app()
+    app.run(host="0.0.0.0", port=5000, debug=False, use_reloader=False)

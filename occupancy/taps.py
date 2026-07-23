@@ -48,7 +48,10 @@ def record_tap(card_uid):
     new_dir = "OUT" if (last and last["direction"] == "IN") else "IN"
 
     conn.execute(
-        "INSERT INTO events(person_id, card_uid, direction, ts) VALUES (?,?,?,?)",
+        """
+        INSERT INTO events(person_id, card_uid, direction, source, ts)
+        VALUES (?, ?, ?, 'CARD', ?)
+        """,
         (
             card["person_id"],
             card_uid,
@@ -109,9 +112,9 @@ def current_state():
     ).fetchall()
 
     feed = conn.execute(
-        """SELECT p.name, e.direction, e.ts, e.card_uid
-             FROM events e JOIN people p ON p.person_id = e.person_id
-            ORDER BY e.id DESC LIMIT 12""",
+        """SELECT p.name, e.direction, e.source, e.ts, e.card_uid
+            FROM events e JOIN people p ON p.person_id = e.person_id
+            ORDER BY e.id DESC LIMIT 20""",
     ).fetchall()
     conn.close()
 
@@ -131,8 +134,71 @@ def current_state():
                 "name": r["name"],
                 "direction": r["direction"],
                 "time": _clock(r["ts"]),
+                "source": r["source"],
                 "uid": r["card_uid"],
             }
             for r in feed
         ],
     }
+
+def auto_checkout_present_people():
+    timestamp = datetime.now().isoformat(timespec="seconds")
+    conn = connect()
+
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+
+        present = conn.execute(
+            """
+            SELECT e.person_id, e.card_uid, p.name
+            FROM events e
+            JOIN (
+                SELECT person_id, MAX(id) AS latest_id
+                FROM events
+                GROUP BY person_id
+            ) latest
+              ON e.person_id = latest.person_id
+             AND e.id = latest.latest_id
+            JOIN people p
+              ON p.person_id = e.person_id
+            WHERE e.direction = 'IN'
+            ORDER BY p.name
+            """
+        ).fetchall()
+
+        conn.executemany(
+            """
+            INSERT INTO events(
+                person_id,
+                card_uid,
+                direction,
+                source,
+                ts
+            )
+            VALUES (?, ?, 'OUT', 'AUTO', ?)
+            """,
+            [
+                (
+                    person["person_id"],
+                    person["card_uid"],
+                    timestamp,
+                )
+                for person in present
+            ],
+        )
+
+        conn.commit()
+
+        return {
+            "status": "ok",
+            "checked_out": len(present),
+            "names": [person["name"] for person in present],
+            "timestamp": timestamp,
+        }
+
+    except Exception:
+        conn.rollback()
+        raise
+
+    finally:
+        conn.close()
