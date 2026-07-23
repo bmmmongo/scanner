@@ -61,6 +61,11 @@ header{display:flex;align-items:flex-end;justify-content:space-between;
   padding:3px 8px;border-radius:5px;letter-spacing:.05em}
 .tag.IN{color:var(--present);background:var(--present-dim)}
 .tag.OUT{color:var(--action);background:var(--action-dim)}
+.tag.AUTO {
+  color: var(--muted);
+  background: var(--panel-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
 .feed .who{flex:1}
 .feed .t{color:var(--muted);font-family:"IBM Plex Mono";font-size:12px}
 .flash{animation:flash .9s ease}
@@ -88,3 +93,11 @@ a.enroll:hover{color:var(--text)}
 .box a{color:var(--muted);font-size:13px;display:inline-block;margin-top:16px;
   text-decoration:none;font-family:"IBM Plex Mono"}
 .box a:hover{color:var(--text)}
+
+
+#feed {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 20px;
+  scrollbar-gutter: stable;
+}

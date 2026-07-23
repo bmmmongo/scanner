@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS events (
     person_id INTEGER NOT NULL REFERENCES people(person_id),
     card_uid  TEXT NOT NULL,                     -- which card was tapped
     direction TEXT NOT NULL CHECK (direction IN ('IN','OUT')),
+    source    TEXT NOT NULL DEFAULT 'CARD' CHECK (source IN ('CARD','AUTO')),
     ts        TEXT NOT NULL                      -- ISO timestamp
 );
 

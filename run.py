@@ -10,7 +10,19 @@ the same code.
 
 from occupancy import create_app
 from occupancy.db import init_db
+from occupancy.scheduler import start_scheduler
+import os
+
 
 if __name__ == "__main__":
     init_db()
-    create_app().run(host="0.0.0.0", port=5000, debug=True)
+    app = create_app()
+
+    debug = True
+
+    # Werkzeug launches a parent and child process in debug mode.
+    # Start the scheduler only in the child that runs the application.
+    if not debug or os.environ.get("WERKZEUG_RUN_MAIN") == "true":
+        start_scheduler()
+
+    app.run(host="0.0.0.0", port=5002, debug=debug,)
