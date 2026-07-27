@@ -1,31 +1,16 @@
-# Python
+# database — regenerated on first run, never commit real occupancy data
+occupancy.db
+*.db-journal
+*.db-wal
+
+# python
 __pycache__/
 *.py[cod]
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Virtual environments
 .venv/
 venv/
-env/
+.pytest_cache/
 
-# Local databases
-*.db
-*.db-journal
-*.sqlite
-*.sqlite3
-
-# Environment variables
-.env
-.env.local
-
-# Logs
-*.log
-
-# macOS
-.DS_Store
-
-# IDEs
-.idea/
+# editors / OS
 .vscode/
+.idea/
+Thumbs.db

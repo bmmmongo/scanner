@@ -29,12 +29,15 @@
         <p class="eyebrow">Recent taps</p>
         <ul id="feed"></ul>
       </div>
-      <p class="enroll-link"><a class="enroll" href="{{ url_for('main.enroll_view') }}">+ enrol a new card</a></p>
+      <p class="enroll-link">
+        <a class="enroll" href="{{ url_for('board.enroll_view') }}">+ enrol a new card</a>
+        <a class="enroll" href="{{ url_for('admin.index') }}">manage people</a>
+      </p>
     </section>
   </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='board.js') }}"></script>
+<script src="{{ url_for('static', filename='js/board.js') }}"></script>
 {% endblock %}

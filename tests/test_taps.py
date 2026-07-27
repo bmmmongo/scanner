@@ -9,8 +9,8 @@ touch your real occupancy.db and never depend on each other's order.
 
 import pytest
 
-from occupancy import config, db
-from occupancy.taps import current_state, enroll, record_tap
+from occupancy.core import config, db
+from occupancy.board.service import current_state, enroll, record_tap
 
 ALICE = "728311094501"
 BOB = "551203847812"

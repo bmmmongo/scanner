@@ -28,9 +28,22 @@ def connect():
     # Rows behave like dicts: row["name"] instead of row[0].
     conn.row_factory = sqlite3.Row
     # SQLite ships with foreign-key enforcement OFF; switch it on per connection
-    # so the REFERENCES constraints in sql/schema.sql are actually enforced.
+    # so the REFERENCES constraints in core/sql/schema.sql are actually enforced.
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
+
+
+def _ensure_column(conn, table, column, definition):
+    """
+    Add a column if it's missing. CREATE TABLE IF NOT EXISTS only creates whole
+    tables, so a database made before a column existed never gains it. This is a
+    poor man's migration — fine at this scale, but if the schema keeps evolving,
+    move to a real migration tool rather than piling these up.
+    """
+    cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
+    if column not in cols:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+        conn.commit()
 
 
 def init_db(seed=True):
@@ -38,6 +51,7 @@ def init_db(seed=True):
     fresh = not config.DB_PATH.exists()
     conn = connect()
     conn.executescript(config.SCHEMA_PATH.read_text())
+    _ensure_column(conn, "people", "active", "INTEGER NOT NULL DEFAULT 1")
     if fresh and seed:
         for name, uid in SEED:
             cur = conn.execute("INSERT INTO people(name) VALUES (?)", (name,))

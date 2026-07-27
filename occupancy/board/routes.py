@@ -8,14 +8,14 @@ groups routes so they can be registered onto an app later — roughly what
 
 from flask import Blueprint, jsonify, redirect, render_template, request, url_for
 
-from .taps import current_state, enroll, record_tap
+from .service import current_state, enroll, record_tap
 
-bp = Blueprint("main", __name__)
+bp = Blueprint("board", __name__, template_folder="templates")
 
 
 @bp.route("/")
 def index():
-    return render_template("board.html")
+    return render_template("board/index.html")
 
 
 @bp.route("/api/state")
@@ -36,5 +36,5 @@ def enroll_view():
         if name and uid:
             enroll(name, uid)
         # POST-redirect-GET: a browser refresh shouldn't resubmit the form.
-        return redirect(url_for("main.index"))
-    return render_template("enroll.html")
+        return redirect(url_for("board.index"))
+    return render_template("board/enroll.html")

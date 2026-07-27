@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Manage people{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Manage people</h1>
+      <p>rename · reissue cards · mark leavers</p>
+    </div>
+    <div class="admin-nav">
+      <a href="{{ url_for('board.index') }}">← presence board</a>
+      <a href="{{ url_for('board.enroll_view') }}">+ enrol a card</a>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes">
+        {% for category, message in messages %}
+          <div class="flash-msg {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <p class="admin-note">
+    Marking someone as left switches their cards off and removes them from the
+    board, but keeps their event history for reports and muster lists. Permanent
+    deletion is separate, and destroys that history.
+  </p>
+
+  <div class="people">
+    {% for p in people %}
+    <section class="card person {% if not p.active %}gone{% endif %}">
+
+      <div class="person-head">
+        <div>
+          <span class="pname">{{ p.name }}</span>
+          {% if p.present %}<span class="pill in">in the building</span>{% endif %}
+          {% if not p.active %}<span class="pill left">left</span>{% endif %}
+        </div>
+        <span class="evcount">{{ p.event_count }} event{{ '' if p.event_count == 1 else 's' }}</span>
+      </div>
+
+      <div class="person-body">
+
+        <div class="admin-row">
+          <p class="rowlabel">Name</p>
+          <form method="post" action="{{ url_for('admin.rename', person_id=p.person_id) }}">
+            <input type="text" name="name" value="{{ p.name }}" autocomplete="off" required>
+            <button class="btn" type="submit">Rename</button>
+          </form>
+        </div>
+
+        <div class="admin-row">
+          <p class="rowlabel">Cards</p>
+          {% if p.cards %}
+          <ul class="cardlist">
+            {% for c in p.cards %}
+            <li>
+              <code class="uid {% if not c.active %}off{% endif %}">{{ c.uid }}</code>
+              <form method="post" action="{{ url_for('admin.toggle_card', card_uid=c.uid) }}">
+                <input type="hidden" name="active" value="{{ '0' if c.active else '1' }}">
+                <button class="btn small" type="submit">
+                  {{ 'Deactivate' if c.active else 'Reactivate' }}
+                </button>
+              </form>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="none">No cards.</p>
+          {% endif %}
+
+          <form method="post" action="{{ url_for('admin.issue_card', person_id=p.person_id) }}">
+            <input type="text" name="card_uid" placeholder="new card UID" autocomplete="off" required>
+            <button class="btn" type="submit">Issue card</button>
+          </form>
+        </div>
+
+        <div class="admin-row">
+          <p class="rowlabel">Status</p>
+          {% if p.active %}
+          <form method="post" action="{{ url_for('admin.deactivate', person_id=p.person_id) }}">
+            <button class="btn" type="submit">Mark as left</button>
+            <span class="inline-note">keeps history · signs them out</span>
+          </form>
+          {% else %}
+          <form method="post" action="{{ url_for('admin.reactivate', person_id=p.person_id) }}">
+            <button class="btn" type="submit">Reactivate</button>
+            <span class="inline-note">then issue them a card</span>
+          </form>
+          {% endif %}
+        </div>
+
+        <details class="danger">
+          <summary>Delete permanently</summary>
+          <p class="danger-note">
+            Erases {{ p.name }}, their cards, and all
+            {{ p.event_count }} event{{ '' if p.event_count == 1 else 's' }}.
+            Cannot be undone. Use this only for an erasure request or a mistaken
+            enrollment — for someone leaving, use <em>Mark as left</em> above.
+          </p>
+          <form method="post" action="{{ url_for('admin.delete', person_id=p.person_id) }}">
+            <input type="text" name="confirm" placeholder="type DELETE" autocomplete="off" required>
+            <button class="btn danger-btn" type="submit">Erase</button>
+          </form>
+        </details>
+
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

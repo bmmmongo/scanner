@@ -3,7 +3,7 @@
 {% block body_class %}centered{% endblock %}
 
 {% block content %}
-<form class="box" method="post" action="{{ url_for('main.enroll_view') }}">
+<form class="box" method="post" action="{{ url_for('board.enroll_view') }}">
   <h1>Enrol a card</h1>
   <p class="sub">map a card UID to a person</p>
 
@@ -17,6 +17,6 @@
     tap. Here, type any number to create a test card.</p>
 
   <button type="submit">Add card</button>
-  <a href="{{ url_for('main.index') }}">← back to the board</a>
+  <a href="{{ url_for('board.index') }}">← back to the board</a>
 </form>
 {% endblock %}

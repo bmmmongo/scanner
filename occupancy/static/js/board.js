@@ -34,20 +34,14 @@ function render(s, animate) {
   s.feed.forEach((f, i) => {
     const li = document.createElement('li');
     if (animate && i === 0) {
-      const key = f.name + f.direction + f.source + f.time;
+      const key = f.name + f.direction + f.time;
       if (key !== lastFeedTop) li.className = 'flash';
     }
-    const automatic = f.source === 'AUTO';
-    const label = automatic ? 'AUTO OUT' : f.direction;
-    const tagClass = automatic ? 'AUTO' : f.direction;
-    
-    li.innerHTML =
-      '<span class="tag ' + tagClass + '">' + label + '</span>' +
-      '<span class="who">' + f.name + '</span>' +
-      '<span class="t">' + f.time + '</span>';
+    li.innerHTML = '<span class="tag ' + f.direction + '">' + f.direction + '</span>' +
+      '<span class="who">' + f.name + '</span><span class="t">' + f.time + '</span>';
     feed.appendChild(li);
   });
-  if (s.feed[0]) lastFeedTop = s.feed[0].name + s.feed[0].direction + s.feed[0].source + s.feed[0].time;
+  if (s.feed[0]) lastFeedTop = s.feed[0].name + s.feed[0].direction + s.feed[0].time;
 }
 
 async function refresh(animate) {

@@ -11,7 +11,7 @@ That import pulls in SQLite and nothing else — no web server tags along.
 
 from datetime import datetime
 
-from .db import connect
+from ..core.db import connect
 
 
 def record_tap(card_uid):
@@ -28,10 +28,12 @@ def record_tap(card_uid):
     card_uid = str(card_uid)
 
     conn = connect()
+    # Both flags matter: the card must be active AND the person must still be
+    # here. A leaver's card is refused even if the card row was missed.
     card = conn.execute(
         """SELECT p.person_id, p.name
              FROM cards c JOIN people p ON c.person_id = p.person_id
-            WHERE c.card_uid = ? AND c.active = 1""",
+            WHERE c.card_uid = ? AND c.active = 1 AND p.active = 1""",
         (card_uid,),
     ).fetchone()
 
@@ -48,10 +50,7 @@ def record_tap(card_uid):
     new_dir = "OUT" if (last and last["direction"] == "IN") else "IN"
 
     conn.execute(
-        """
-        INSERT INTO events(person_id, card_uid, direction, source, ts)
-        VALUES (?, ?, ?, 'CARD', ?)
-        """,
+        "INSERT INTO events(person_id, card_uid, direction, ts) VALUES (?,?,?,?)",
         (
             card["person_id"],
             card_uid,
@@ -107,14 +106,14 @@ def current_state():
     badges = conn.execute(
         """SELECT c.card_uid, p.name
              FROM cards c JOIN people p ON c.person_id = p.person_id
-            WHERE c.active = 1
+            WHERE c.active = 1 AND p.active = 1
             ORDER BY p.name""",
     ).fetchall()
 
     feed = conn.execute(
-        """SELECT p.name, e.direction, e.source, e.ts, e.card_uid
-            FROM events e JOIN people p ON p.person_id = e.person_id
-            ORDER BY e.id DESC LIMIT 20""",
+        """SELECT p.name, e.direction, e.ts, e.card_uid
+             FROM events e JOIN people p ON p.person_id = e.person_id
+            ORDER BY e.id DESC LIMIT 12""",
     ).fetchall()
     conn.close()
 
@@ -134,71 +133,8 @@ def current_state():
                 "name": r["name"],
                 "direction": r["direction"],
                 "time": _clock(r["ts"]),
-                "source": r["source"],
                 "uid": r["card_uid"],
             }
             for r in feed
         ],
     }
-
-def auto_checkout_present_people():
-    timestamp = datetime.now().isoformat(timespec="seconds")
-    conn = connect()
-
-    try:
-        conn.execute("BEGIN IMMEDIATE")
-
-        present = conn.execute(
-            """
-            SELECT e.person_id, e.card_uid, p.name
-            FROM events e
-            JOIN (
-                SELECT person_id, MAX(id) AS latest_id
-                FROM events
-                GROUP BY person_id
-            ) latest
-              ON e.person_id = latest.person_id
-             AND e.id = latest.latest_id
-            JOIN people p
-              ON p.person_id = e.person_id
-            WHERE e.direction = 'IN'
-            ORDER BY p.name
-            """
-        ).fetchall()
-
-        conn.executemany(
-            """
-            INSERT INTO events(
-                person_id,
-                card_uid,
-                direction,
-                source,
-                ts
-            )
-            VALUES (?, ?, 'OUT', 'AUTO', ?)
-            """,
-            [
-                (
-                    person["person_id"],
-                    person["card_uid"],
-                    timestamp,
-                )
-                for person in present
-            ],
-        )
-
-        conn.commit()
-
-        return {
-            "status": "ok",
-            "checked_out": len(present),
-            "names": [person["name"] for person in present],
-            "timestamp": timestamp,
-        }
-
-    except Exception:
-        conn.rollback()
-        raise
-
-    finally:
-        conn.close()

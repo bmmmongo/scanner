@@ -5,7 +5,10 @@
 
 CREATE TABLE IF NOT EXISTS people (
     person_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name      TEXT NOT NULL
+    name      TEXT NOT NULL,
+    -- 0 = left the organisation. A soft flag, not a delete: their event history
+    -- survives for reports and muster lists. See admin page.
+    active    INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS cards (
@@ -19,7 +22,6 @@ CREATE TABLE IF NOT EXISTS events (
     person_id INTEGER NOT NULL REFERENCES people(person_id),
     card_uid  TEXT NOT NULL,                     -- which card was tapped
     direction TEXT NOT NULL CHECK (direction IN ('IN','OUT')),
-    source    TEXT NOT NULL DEFAULT 'CARD' CHECK (source IN ('CARD','AUTO')),
     ts        TEXT NOT NULL                      -- ISO timestamp
 );
 
