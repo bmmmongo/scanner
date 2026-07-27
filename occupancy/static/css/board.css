@@ -155,3 +155,7 @@ a.enroll:hover{color:var(--text)}
 .danger form{display:flex;gap:8px;flex-wrap:wrap}
 .danger-btn{border-color:#7A3030;color:#F09292;background:#2A1616}
 .danger-btn:hover{border-color:#C05252;background:#3A1C1C}
+
+.auto{font-family:"IBM Plex Mono";font-size:9.5px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);border:1px solid var(--line);
+  padding:2px 6px;border-radius:5px;margin-left:2px}

@@ -52,6 +52,7 @@ def init_db(seed=True):
     conn = connect()
     conn.executescript(config.SCHEMA_PATH.read_text())
     _ensure_column(conn, "people", "active", "INTEGER NOT NULL DEFAULT 1")
+    _ensure_column(conn, "events", "source", "TEXT NOT NULL DEFAULT 'CARD'")
     if fresh and seed:
         for name, uid in SEED:
             cur = conn.execute("INSERT INTO people(name) VALUES (?)", (name,))

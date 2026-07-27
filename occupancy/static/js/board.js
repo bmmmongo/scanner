@@ -37,7 +37,8 @@ function render(s, animate) {
       const key = f.name + f.direction + f.time;
       if (key !== lastFeedTop) li.className = 'flash';
     }
-    li.innerHTML = '<span class="tag ' + f.direction + '">' + f.direction + '</span>' +
+    const auto = f.source === 'AUTO' ? '<span class="auto">auto</span>' : '';
+    li.innerHTML = '<span class="tag ' + f.direction + '">' + f.direction + '</span>' + auto +
       '<span class="who">' + f.name + '</span><span class="t">' + f.time + '</span>';
     feed.appendChild(li);
   });
