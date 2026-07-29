@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance History{% endblock %}
+
+{% block content %}
+<div class="wrap history-page">
+  <header>
+    <div class="brand">
+      <h1>Attendance History</h1>
+      <p>Completed and active office visits</p>
+    </div>
+
+    <a class="page-link" href="{{ url_for('main.index') }}">
+      ← Presence Board
+    </a>
+  </header>
+
+  <section class="card">
+    <div class="history-toolbar" aria-label="Select history period">
+      <button
+        type="button"
+        class="period-button active"
+        data-period="today"
+        aria-pressed="true"
+      >
+        Today
+      </button>
+
+      <button
+        type="button"
+        class="period-button"
+        data-period="7d"
+        aria-pressed="false"
+      >
+        Last 7 days
+      </button>
+
+      <button
+        type="button"
+        class="period-button"
+        data-period="30d"
+        aria-pressed="false"
+      >
+        Last 30 days
+      </button>
+    </div>
+
+    <div class="history-table-wrap">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th scope="col">Employee</th>
+            <th scope="col">Date</th>
+            <th scope="col">Check in</th>
+            <th scope="col">Check out</th>
+            <th scope="col">Duration</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+
+        <tbody id="history-body">
+          <tr>
+            <td colspan="6" class="history-message">
+              Loading history…
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p id="history-empty" class="history-empty" hidden>
+        No attendance records found for this period.
+      </p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='history.js') }}"></script>
+{% endblock %}

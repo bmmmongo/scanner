@@ -349,3 +349,209 @@ a.enroll:hover {
   padding-right: 20px;
   scrollbar-gutter: stable;
 }
+
+/* ---------- attendance history ---------- */
+
+.history-page .card {
+  margin-top: 28px;
+}
+
+.page-link {
+  color: var(--muted);
+  font-family: "IBM Plex Mono";
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.page-link:hover {
+  color: var(--text);
+}
+
+/* Summary remains visible above the scrolling table */
+.history-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-family: "IBM Plex Mono";
+  font-size: 12px;
+}
+
+/* Both vertical and horizontal scrolling */
+.history-table-wrap {
+  max-height: min(62vh, 620px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel-2);
+  scrollbar-gutter: stable;
+}
+
+.history-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Sticky column headings */
+.history-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 13px 16px;
+  color: var(--muted);
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 var(--line);
+  font-family: "IBM Plex Mono";
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.history-table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-size: 13.5px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.history-table tbody tr {
+  background: var(--panel);
+  transition: background 0.12s ease;
+}
+
+.history-table tbody tr:nth-child(even) {
+  background: #181f28;
+}
+
+.history-table tbody tr:hover {
+  background: var(--panel-2);
+}
+
+.history-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Give the employee column more visual importance */
+.history-table td:first-child {
+  font-weight: 500;
+}
+
+/* Dates, times and durations align more cleanly in monospace */
+.history-table td:nth-child(2),
+.history-table td:nth-child(3),
+.history-table td:nth-child(4),
+.history-table td:nth-child(5) {
+  color: #cbd3dc;
+  font-family: "IBM Plex Mono";
+  font-size: 12.5px;
+}
+
+/* Keep status labels on one line */
+.history-table .tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  white-space: nowrap;
+}
+
+.history-table .tag.AUTO {
+  min-width: 82px;
+  color: var(--muted);
+  background: var(--panel-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.history-empty {
+  margin: 0;
+  padding: 48px 20px;
+  color: var(--muted);
+  font-family: "IBM Plex Mono";
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Styled scrollbars in Chrome/Safari */
+.history-table-wrap::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.history-table-wrap::-webkit-scrollbar-track {
+  background: var(--panel);
+}
+
+.history-table-wrap::-webkit-scrollbar-thumb {
+  background: #3a4655;
+  border: 2px solid var(--panel);
+  border-radius: 999px;
+}
+
+.history-table-wrap::-webkit-scrollbar-thumb:hover {
+  background: #4b596b;
+}
+
+@media (max-width: 700px) {
+  .history-page .card {
+    padding: 14px;
+  }
+
+  .history-summary {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .history-table-wrap {
+    max-height: 65vh;
+  }
+}
+
+.history-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.period-button {
+  border: 1px solid #2d3948;
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  color: #8995a8;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.period-button:hover {
+  color: #d9e0e9;
+  border-color: #526176;
+}
+
+.period-button.active {
+  color: #d8e6ff;
+  border-color: #486b9c;
+  background: #223249;
+}
+
+.history-message {
+  padding: 3rem 1rem;
+  color: #8995a8;
+  text-align: center;
+}

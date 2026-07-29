@@ -17,4 +17,4 @@ if __name__ == "__main__":
     start_scheduler()
     
     app = create_app()
-    app.run(host="0.0.0.0", port=5000, debug=False, use_reloader=False)
+    app.run(host="0.0.0.0", port=5002, debug=False, use_reloader=False)

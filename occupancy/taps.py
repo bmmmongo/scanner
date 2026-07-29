@@ -202,3 +202,85 @@ def auto_checkout_present_people():
 
     finally:
         conn.close()
+
+
+def _completed_visit(check_in_event, check_out_event):
+    check_in = datetime.fromisoformat(check_in_event["ts"])
+    check_out = datetime.fromisoformat(check_out_event["ts"])
+
+    duration_minutes = int(
+        (check_out - check_in).total_seconds() // 60
+    )
+
+    return {
+        "person_id": check_in_event["person_id"],
+        "name": check_in_event["name"],
+        "date": check_in.date().isoformat(),
+        "check_in": check_in.isoformat(),
+        "check_out": check_out.isoformat(),
+        "duration_minutes": duration_minutes,
+        "checkout_source": check_out_event["source"],
+        "status": "COMPLETED",
+    }
+
+def _in_progress_visit(check_in_event):
+    check_in = datetime.fromisoformat(check_in_event["ts"])
+
+    return {
+        "person_id": check_in_event["person_id"],
+        "name": check_in_event["name"],
+        "date": check_in.date().isoformat(),
+        "check_in": check_in.isoformat(),
+        "check_out": None,
+        "duration_minutes": None,
+        "checkout_source": None,
+        "status": "IN_PROGRESS",
+    }
+
+def get_visits():
+    conn = connect()
+
+    try:
+        events = conn.execute(
+            """
+            SELECT e.id, e.person_id, p.name, e.direction, e.source, e.ts
+            FROM events e
+            JOIN people p
+              ON p.person_id = e.person_id
+            ORDER BY e.id
+            """
+        ).fetchall()
+    finally:
+        conn.close()
+
+    open_visits = {}
+    visits = []
+
+    for event in events:
+        person_id = event["person_id"]
+
+        if event["direction"] == "IN":
+            open_visits[person_id] = event
+            continue
+
+        if event["direction"] == "OUT":
+            check_in_event = open_visits.pop(person_id, None)
+
+            if check_in_event is None:
+                continue
+
+            visits.append(
+                _completed_visit(
+                    check_in_event,
+                    event,
+                )
+            )
+
+    for check_in_event in open_visits.values():
+        visits.append(_in_progress_visit(check_in_event))
+
+    return sorted(
+        visits,
+        key=lambda visit: visit["check_in"],
+        reverse=True,
+    )
