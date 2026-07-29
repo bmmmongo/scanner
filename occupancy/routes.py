@@ -7,8 +7,9 @@ groups routes so they can be registered onto an app later — roughly what
 """
 
 from flask import Blueprint, jsonify, redirect, render_template, request, url_for
-
-from .taps import current_state, enroll, record_tap
+from .taps import current_state, enroll, record_tap, get_visits
+from datetime import date, timedelta
+from flask import jsonify, render_template, request
 
 bp = Blueprint("main", __name__)
 
@@ -38,3 +39,36 @@ def enroll_view():
         # POST-redirect-GET: a browser refresh shouldn't resubmit the form.
         return redirect(url_for("main.index"))
     return render_template("enroll.html")
+
+@bp.route("/history")
+def history_view():
+    return render_template("history.html")
+
+@bp.route("/api/history")
+def api_history():
+    period = request.args.get("period", "today")
+
+    period_days = {
+        "today": 1,
+        "7d": 7,
+        "30d": 30,
+    }
+
+    if period not in period_days:
+        return jsonify({"error": "Invalid history period"}), 400
+
+    visits = get_visits()
+
+    today = date.today()
+    start_date = today - timedelta(days=period_days[period] - 1)
+
+    filtered_visits = [
+        visit
+        for visit in visits
+        if date.fromisoformat(visit["date"]) >= start_date
+    ]
+
+    return jsonify({
+        "period": period,
+        "visits": filtered_visits,
+    })
